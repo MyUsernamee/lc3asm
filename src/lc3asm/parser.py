@@ -1,4 +1,4 @@
-from tree_sitter import Parser, Language
+from tree_sitter import LogType, Parser, Language
 from logging import DEBUG
 
 from lc3asm.error import Error
@@ -9,7 +9,7 @@ logger = logger.getChild('parser')
 
 def make_parser() -> Parser:
     logger.debug('Making parser...')
-    return Parser(LC3_LANGUAGE, logger = lambda level, msg: logger.log(level, msg))
+    return Parser(LC3_LANGUAGE, logger = lambda level, msg: logger.log(1, msg))
 
 def parse_tree(path: PathLike, source: bytes, parser: Parser) -> (Tree, Error | None):
     logger.debug('Parsing file %s.', path)

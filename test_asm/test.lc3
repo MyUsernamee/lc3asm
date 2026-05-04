@@ -1,5 +1,5 @@
 .ORIG x3000
-aneerroer as df
+ADD R0, abab, abab, abab 
 .INCLUDE "test_include.asm"
 
 .END

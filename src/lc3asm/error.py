@@ -1,3 +1,4 @@
+import curses
 from dataclasses import dataclass
 from enum import Enum, auto
 from logging import Logger
@@ -22,8 +23,9 @@ class Location:
     line_end: int
     path: PathLike
     source: str
+    msg: str
 
-    def __init__(self, path: PathLike, source, start, end, line_start, line_end=None):
+    def __init__(self, path: PathLike, source, start, end, line_start, line_end=None, msg=""):
         if not line_end:
             line_end = line_start
         self.start = start
@@ -32,16 +34,17 @@ class Location:
         self.line_end = line_end
         self.path = path
         self.source = source
+        self.msg = msg
     
     @staticmethod
-    def from_node(path: PathLike, tree: Tree, node: Node):
+    def from_node(path: PathLike, tree: Tree, node: Node, msg=""):
         start = node.start_byte
         end = node.end_byte
         line_start = node.start_point.row
         line_end = node.end_point.row
         source = tree.root_node.text
 
-        return Location(path, source, start, end, line_start, line_end)
+        return Location(path, source, start, end, line_start, line_end, msg=msg)
 
     def _line_offset(self, line: int) -> (int, int):
         new_lines = [m.start() for m in re.finditer(b'\\n', self.source)]
@@ -67,24 +70,29 @@ class Location:
         end = self.end - start_offset
 
         lines = self.source[start_offset:end_offset].decode()
-        lines = f'{lines[:start]}{colored(lines[start:end], 'red')}{lines[end:]}'
+        lines = f'{lines[:start]}{colored(lines[start:end], 'red', attrs=['bold', 'underline'])}{lines[end:]}'
         clean_lines = "\n\t".join(lines.splitlines())
 
-        return f'{self.path}:{self.line_start}:{self.start}:\n\t{clean_lines}'
+        return f'{self.path}:{self.line_start}:{self.start}:\n\t{clean_lines}\t{colored(f'({self.msg})', attrs=['bold'])}'
 
 @dataclass
 class Error:
     locations: List[Location]
     type: ErrorType
+    msg: str
 
-    def __init__(self, locations: List[Location], type=ErrorType.UnkownError):
+    def __init__(self, locations: List[Location], type=ErrorType.UnkownError, msg=""):
         logger.debug('Error created with %s', locations)
         self.locations = locations
         self.type = type
+        self.msg = msg
 
     def __str__(self) -> str:
-        ret = f'{self.type.name}'
+        ret = f'{colored(self.type.name, 'red', attrs=['bold', 'underline'])}'
         for location in self.locations:
             ret += f' in {str(location)}'
+
+        if self.msg:
+            ret += f'\n\n{colored(self.msg, attrs=['bold'])}'
 
         return ret
