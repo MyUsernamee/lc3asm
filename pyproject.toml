@@ -12,7 +12,7 @@ dependencies = [
 ]
 
 [project.scripts]
-lc3d = "lc3d:main"
+lc3asm = "lc3asm:main"
 
 [build-system]
 requires = ["uv_build>=0.11.6,<0.12.0"]
