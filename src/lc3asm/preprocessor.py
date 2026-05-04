@@ -6,7 +6,7 @@ from tree_sitter import Language, Parser, Query, QueryCursor, Tree
 
 from lc3asm.error import Location
 
-from . import LC3_LANGUAGE, SEPARATOR, logger, SEPARATOR_WIDTH, TAB_WIDTH
+from . import LC3_LANGUAGE, SEPARATOR, logger
 from .parser import parse_tree
 
 logger = logger.getChild('preprocessor')
