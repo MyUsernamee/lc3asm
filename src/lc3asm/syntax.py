@@ -3,12 +3,16 @@ from functools import reduce
 from os import PathLike
 from tree_sitter import Query, QueryCursor, Tree
 
+from lc3asm import LC3_LANGUAGE, logger
+logger = logger.getChild('syntax')
+
 from .error import Error, ErrorType
 from lc3asm.error import Location
 
-def validate_syntax(tree: Tree, location: PathLike) -> List[Error] | None:
+def validate_syntax(path: PathLike, tree: Tree) -> Error | None:
     """Validates an AST and return true if there are no syntactic error."""
-    missing_query = Query("""
+    logger.debug('Validating the syntax for %s...', path)
+    missing_query = Query(LC3_LANGUAGE, """
         (MISSING) @missing
         (ERROR) @error
     """,)
@@ -19,8 +23,8 @@ def validate_syntax(tree: Tree, location: PathLike) -> List[Error] | None:
         return
     
     locations = [node for node in reduce(lambda a, b: a + b, captures.values())]
-    locations = [Location(location, tree.root_node.text, node.start_byte, node.end_byte, node.start_point.row, node.end_point.row) for node in locations]
-    errors = [Error(loc, ErrorType.SyntaxError) for loc in locations]
+    locations = [Location.from_node(path, tree, node) for node in locations]
+    errors = Error(locations, ErrorType.SyntaxError)
 
     return errors
 

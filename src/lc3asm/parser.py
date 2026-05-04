@@ -1,16 +1,20 @@
 from tree_sitter import Parser, Language
 from logging import DEBUG
-import tree_sitter_lc3asm as tslc3asm
 
 from lc3asm.error import Error
 from lc3asm.syntax import validate_syntax
+from lc3asm import logger, LC3_LANGUAGE
+logger = logger.getChild('parser')
 
-LC3_LANGUAGE = Language(tslc3asm.language())
 
 def make_parser() -> Parser:
-    return Parser(LC3_LANGUAGE, logger = (DEBUG, 'preprocessor'))
+    logger.debug('Making parser...')
+    return Parser(LC3_LANGUAGE, logger = lambda level, msg: logger.log(level, msg))
 
-def parse_tree(source: str, parser: Parser) -> (Tree, List[Error] | None):
+def parse_tree(path: PathLike, source: bytes, parser: Parser) -> (Tree, Error | None):
+    logger.debug('Parsing file %s.', path)
     tree = parser.parse(source)
-    errors = validate_syntax(tree)
-    return tree, errors
+    error = validate_syntax(path, tree)
+
+    logger.debug('Parsed %s, with the following errors: %s', path, error)
+    return tree, error
