@@ -1,8 +1,10 @@
 from argparse import ArgumentParser, Namespace
+import logging
 from pathlib import Path
 from . import logger
 from .assembler import assemble
 from .preprocessor import preprocess
+from .parser import make_parser
 
 def parse_args() -> Namespace:
     parser = ArgumentParser('lc3asm', '<source_file> [<output_file>]', 'A super simple extended assembler compiler for LC3.')
@@ -15,7 +17,7 @@ def parse_args() -> Namespace:
     args.input = Path(args.input)
 
     if not args.output:
-        args.output = args.input.with_suffix('obj')
+        args.output = args.input.with_suffix('.obj')
         logger.debug("No output filename provided, changing %s to %s", args.input, args.output)
 
     if args.output_preprocessor:
@@ -27,17 +29,20 @@ def main() -> None:
 
     args = parse_args()
 
-    input_file = open(args.input, 'r').read()
-    postprocess = preprocess(input_file)
+    logger.debug("Loading LC3 parser...")
+    parser = make_parser()
+
+    logger.debug("Reading source file...")
+
+    try:
+        input_file = open(args.input, 'r').read()
+    except e as Exception:
+        raise Exception(f"Error loading source file {args.input}: {e}")
+
+    postprocess = preprocess(args.file, input_file, parser)
 
     if args.output_preprocessor:
         open(args.output_preprocessor, 'w').write(postprocess)
 
-    obj_file = assemble(input_file)
+    obj_file = assemble(args.input, input_file, parser)
     open(args.output, 'wb').write(obj_file)
-
-
-
-    
-
-

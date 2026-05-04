@@ -1,0 +1,5 @@
+.ORIG x3000
+.INCLUDE "test_include.asm"
+
+.END
+

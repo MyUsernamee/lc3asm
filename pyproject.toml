@@ -8,6 +8,8 @@ authors = [
 ]
 requires-python = ">=3.14"
 dependencies = [
+    "termcolor>=3.3.0",
+    "tree-sitter>=0.25.2",
     "tree-sitter-lc3asm",
 ]
 
