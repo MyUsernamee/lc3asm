@@ -23,7 +23,7 @@ def parse_args() -> Namespace:
 
     return args
 
-def assembler_main() -> None:
+def main() -> None:
 
     args = parse_args()
 
